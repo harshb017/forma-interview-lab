@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { Sparkles } from "lucide-react";
+export default function Auth({ mode }) {
+  const signup = mode==="signup"; const {login,signup:register}=useAuth(); const navigate=useNavigate();
+  const [form,setForm]=useState({name:"",email:"",password:""});const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+  async function submit(e){e.preventDefault();setBusy(true);setError("");try{if(signup)await register(form);else await login({email:form.email,password:form.password});navigate("/");}catch(err){setError(err.message);}finally{setBusy(false);}}
+  return <div className="auth-page"><div className="auth-brand">forma<span>.</span></div><div className="auth-card"><div className="auth-mark"><Sparkles/></div><div className="eyebrow">YOUR NEXT CHAPTER</div><h1>{signup?"A fresh start.":"Welcome back."}</h1><p>{signup?"Create a space to practice at your own pace.":"Pick up where you left off. Your practice space is ready."}</p><form onSubmit={submit}>{signup&&<label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Your name"/></label>}<label>Email address<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com"/></label><label>Password<input required minLength="8" type="password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="At least 8 characters"/></label>{error&&<p className="error-text">{error}</p>}<button className="primary-button full" disabled={busy}>{busy?"Please wait…":signup?"Create account":"Sign in"}</button></form><div className="auth-switch">{signup?"Already have an account?":"New to Forma?"} <Link to={signup?"/login":"/signup"}>{signup?"Sign in":"Create an account"}</Link></div></div><div className="auth-foot">Your pace. Your progress.</div></div>;
+}
